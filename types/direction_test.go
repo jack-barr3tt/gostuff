@@ -67,4 +67,8 @@ func TestMagnitude(t *testing.T) {
 func TestUnit(t *testing.T) {
 	test.AssertEqual(t, Direction{-5, 0}.Unit(), Direction{-1, 0})
 	test.AssertEqual(t, Direction{0, 2}.Unit(), Direction{0, 1})
+	test.AssertEqual(t, Direction{1, -2}.Unit(), Direction{1, -2})
+	test.AssertEqual(t, Direction{2, -4}.Unit(), Direction{1, -2})
+	test.AssertEqual(t, Direction{6, 8}.Unit(), Direction{3, 4})
+	test.AssertEqual(t, Direction{0, 0}.Unit(), Direction{0, 0})
 }

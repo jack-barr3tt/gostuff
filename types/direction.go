@@ -52,7 +52,11 @@ func (d Direction) Magnitude() float64 {
 }
 
 func (d Direction) Unit() Direction {
-	return Direction{d[0] / int(d.Magnitude()), d[1] / int(d.Magnitude())}
+	g := nums.Abs(nums.Gcd(d[0], d[1]))
+	if g == 0 {
+		return Direction{0, 0}
+	}
+	return Direction{d[0] / g, d[1] / g}
 }
 
 func DirFromSlice(s []int) Direction {
