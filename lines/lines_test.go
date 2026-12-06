@@ -67,3 +67,9 @@ func TestIntersectAt(t *testing.T) {
 	test.AssertEqual(t, y, 103199174542)
 	test.AssertEqual(t, ok, true)
 }
+
+func TestAt(t *testing.T) {
+	l1 := Line{5, 3, 6, 7}
+	test.AssertEqual(t, l1.At(0), float64(6)/float64(7))
+	test.AssertEqual(t, l1.At(-float64(18)/float64(35)), 0)
+}

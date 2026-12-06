@@ -86,3 +86,7 @@ func (l Line) IntersectsAt(l2 Line) (float64, float64, bool) {
 
 	return x, y, true
 }
+
+func (l Line) At(x float64) float64 {
+	return x*float64(l.mn)/float64(l.md) + float64(l.cn)/float64(l.cd)
+}
