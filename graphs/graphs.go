@@ -8,6 +8,7 @@ import (
 
 	"github.com/jack-barr3tt/gostuff/maps"
 	"github.com/jack-barr3tt/gostuff/queue"
+	"github.com/jack-barr3tt/gostuff/set"
 	"github.com/jack-barr3tt/gostuff/slices"
 )
 
@@ -18,7 +19,7 @@ type Edge struct {
 
 type Node struct {
 	Name string
-	Adj  []Edge
+	Adj  set.Set[Edge]
 }
 
 type Graph struct {
@@ -38,7 +39,7 @@ func NewVirtualGraph(nodeGenerator func(n *Node) []Edge, origin string) Graph {
 func NewGraph(nodes []string, edges map[string][]Edge) (Graph, error) {
 	nodeIds := make(map[string]*Node)
 	for _, name := range nodes {
-		nodeIds[name] = &Node{Name: name, Adj: edges[name]}
+		nodeIds[name] = &Node{Name: name, Adj: set.FromSlice(edges[name])}
 	}
 
 	for nodeName, nodeEdges := range edges {
@@ -60,8 +61,10 @@ func NewEmptyGraph() Graph {
 }
 
 func (g Graph) AddNode(name string, edges []Edge) {
-	if _, exists := g.nodeIds[name]; !exists {
-		g.nodeIds[name] = &Node{Name: name, Adj: edges}
+	if _, exists := g.nodeIds[name]; exists {
+		g.nodeIds[name].Adj.Add(edges...)
+	} else {
+		g.nodeIds[name] = &Node{Name: name, Adj: set.FromSlice(edges)}
 	}
 }
 
@@ -73,7 +76,7 @@ func (g Graph) AddEdge(from, to string, cost int) error {
 		return fmt.Errorf("one or both nodes do not exist: %s, %s", from, to)
 	}
 
-	fromNode.Adj = append(fromNode.Adj, Edge{Node: to, Cost: cost})
+	fromNode.Adj.Add(Edge{Node: to, Cost: cost})
 	return nil
 }
 
@@ -82,9 +85,9 @@ func (g Graph) At(name string) (*Node, bool) {
 	if g.gen == nil {
 		return n, ok
 	}
-	if ok && len(n.Adj) == 0 {
-		n.Adj = g.gen(n)
-		for _, edge := range n.Adj {
+	if ok && n.Adj.Size() == 0 {
+		n.Adj = set.FromSlice(g.gen(n))
+		for _, edge := range n.Adj.ToSlice() {
 			if _, ok := g.nodeIds[edge.Node]; !ok {
 				g.nodeIds[edge.Node] = &Node{Name: edge.Node}
 			}
@@ -119,7 +122,7 @@ func (g Graph) ShortestPath(source, target string, heuristic func(n Node) int) (
 		}
 
 		currNode, _ := g.At(curr)
-		for _, edge := range currNode.Adj {
+		for _, edge := range currNode.Adj.ToSlice() {
 			newCost := costSoFar[curr] + edge.Cost
 			if _, ok := costSoFar[edge.Node]; (!ok || newCost < costSoFar[edge.Node]) && heuristic(*g.nodeIds[edge.Node]) != -1 {
 				cameFrom[edge.Node] = curr
@@ -150,7 +153,7 @@ func (g Graph) reconstructPath(cameFrom map[string]string, current string) ([]st
 	cost := 0
 	for i := 0; i < len(totalPath)-1; i++ {
 		currNode, _ := g.At(totalPath[i])
-		for _, edge := range currNode.Adj {
+		for _, edge := range currNode.Adj.ToSlice() {
 			if edge.Node == totalPath[i+1] {
 				cost += edge.Cost
 				break
@@ -191,7 +194,7 @@ func (g Graph) AllShortestPaths(source, target string, heuristic func(n Node) in
 		}
 
 		currNode, _ := g.At(curr)
-		for _, edge := range currNode.Adj {
+		for _, edge := range currNode.Adj.ToSlice() {
 			newCost := costSoFar[curr] + edge.Cost
 			if _, ok := costSoFar[edge.Node]; (!ok || newCost < costSoFar[edge.Node]) && heuristic(*g.nodeIds[edge.Node]) != -1 {
 				cameFrom[edge.Node] = []string{curr}
@@ -255,7 +258,7 @@ func (g Graph) AllPaths(source, target string) [][]string {
 
 		visited[current] = true
 		currNode, _ := g.At(current)
-		for _, edge := range currNode.Adj {
+		for _, edge := range currNode.Adj.ToSlice() {
 			if !visited[edge.Node] {
 				path = append(path, edge.Node)
 				dfs()
@@ -299,7 +302,7 @@ func (g Graph) CountPaths(source, target string) int {
 		count := 0
 
 		currNode, _ := g.At(node)
-		for _, edge := range currNode.Adj {
+		for _, edge := range currNode.Adj.ToSlice() {
 			count += dfs(edge.Node)
 		}
 
@@ -320,7 +323,7 @@ func (g Graph) DFT(start string, visit func(n Node)) {
 		}
 		visited[n.Name] = true
 		visit(*n)
-		for _, edge := range n.Adj {
+		for _, edge := range n.Adj.ToSlice() {
 			nextNode, _ := g.At(edge.Node)
 			dfs(nextNode)
 		}
@@ -373,5 +376,5 @@ func (g Graph) GetEdges(node string) []Edge {
 	if !ok {
 		return []Edge{}
 	}
-	return n.Adj
+	return n.Adj.ToSlice()
 }

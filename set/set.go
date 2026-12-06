@@ -32,8 +32,10 @@ func (s Set[T]) ToSlice() []T {
 	return items
 }
 
-func (s Set[T]) Add(item T) Set[T] {
-	s.data[item] = true
+func (s Set[T]) Add(items ...T) Set[T] {
+	for _, item := range items {
+		s.data[item] = true
+	}
 	return s
 }
 

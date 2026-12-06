@@ -64,9 +64,9 @@ func TestAddNode(t *testing.T) {
 	nodeC, ok := g.At("c")
 	test.AssertEqual(t, ok, true)
 	test.AssertEqual(t, nodeC.Name, "c")
-	test.AssertEqual(t, len(nodeC.Adj), 1)
-	test.AssertEqual(t, nodeC.Adj[0].Node, "a")
-	test.AssertEqual(t, nodeC.Adj[0].Cost, 2)
+	test.AssertEqual(t, nodeC.Adj.Size(), 1)
+	test.AssertEqual(t, nodeC.Adj.ToSlice()[0].Node, "a")
+	test.AssertEqual(t, nodeC.Adj.ToSlice()[0].Cost, 2)
 }
 
 func TestAddEdge(t *testing.T) {
@@ -79,9 +79,9 @@ func TestAddEdge(t *testing.T) {
 	test.AssertEqual(t, err, nil)
 
 	nodeA, _ := g.At("a")
-	test.AssertEqual(t, len(nodeA.Adj), 1)
-	test.AssertEqual(t, nodeA.Adj[0].Node, "b")
-	test.AssertEqual(t, nodeA.Adj[0].Cost, 3)
+	test.AssertEqual(t, nodeA.Adj.Size(), 1)
+	test.AssertEqual(t, nodeA.Adj.ToSlice()[0].Node, "b")
+	test.AssertEqual(t, nodeA.Adj.ToSlice()[0].Cost, 3)
 
 	// Test error case: adding edge between non-existent nodes
 	err = g.AddEdge("a", "c", 2)
@@ -119,7 +119,7 @@ func TestAt(t *testing.T) {
 	a, ok := g.At("a")
 	test.AssertEqual(t, ok, true)
 	test.AssertEqual(t, a.Name, "a")
-	test.AssertEqual(t, len(a.Adj), 2)
+	test.AssertEqual(t, a.Adj.Size(), 2)
 }
 
 func TestShortestPath(t *testing.T) {
