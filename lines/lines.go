@@ -87,6 +87,18 @@ func (l Line) IntersectsAt(l2 Line) (float64, float64, bool) {
 	return x, y, true
 }
 
-func (l Line) At(x float64) float64 {
-	return x*float64(l.mn)/float64(l.md) + float64(l.cn)/float64(l.cd)
+func (l Line) Gradient() float64 {
+	return float64(l.mn) / float64(l.md)
+}
+
+func (l Line) GradientFrac() [2]int {
+	return [2]int{l.mn, l.md}
+}
+
+func (l Line) Intercept() float64 {
+	return float64(l.cn) / float64(l.cd)
+}
+
+func (l Line) InterceptFrac() [2]int {
+	return [2]int{l.cn, l.cd}
 }

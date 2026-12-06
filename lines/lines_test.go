@@ -68,8 +68,26 @@ func TestIntersectAt(t *testing.T) {
 	test.AssertEqual(t, ok, true)
 }
 
-func TestAt(t *testing.T) {
-	l1 := Line{5, 3, 6, 7}
-	test.AssertEqual(t, l1.At(0), float64(6)/float64(7))
-	test.AssertEqual(t, l1.At(-float64(18)/float64(35)), 0)
+func TestGradient(t *testing.T) {
+	test.AssertEqual(t, NewFracMC(1, 2, 3, 4).Gradient(), 0.5)
+	test.AssertEqual(t, NewFracMC(2, 4, 6, 8).Gradient(), 0.5)
+	test.AssertEqual(t, NewFracMC(1, -2, 1, 1).Gradient(), -0.5)
+}
+
+func TestGradientFrac(t *testing.T) {
+	test.AssertEqual(t, NewFracMC(1, 2, 3, 4).GradientFrac(), [2]int{1, 2})
+	test.AssertEqual(t, NewFracMC(2, 4, 6, 8).GradientFrac(), [2]int{1, 2})
+	test.AssertEqual(t, NewFracMC(1, -2, 1, 1).GradientFrac(), [2]int{-1, 2})
+}
+
+func TestIntercept(t *testing.T) {
+	test.AssertEqual(t, NewFracMC(1, 2, 3, 4).Intercept(), 0.75)
+	test.AssertEqual(t, NewFracMC(2, 4, 6, 8).Intercept(), 0.75)
+	test.AssertEqual(t, NewFracMC(1, -2, 1, 1).Intercept(), 1)
+}
+
+func TestInterceptFrac(t *testing.T) {
+	test.AssertEqual(t, NewFracMC(1, 2, 3, 4).InterceptFrac(), [2]int{3, 4})
+	test.AssertEqual(t, NewFracMC(2, 4, 6, 8).InterceptFrac(), [2]int{3, 4})
+	test.AssertEqual(t, NewFracMC(1, -2, 1, 1).InterceptFrac(), [2]int{1, 1})
 }
