@@ -122,7 +122,14 @@ func (g Graph) ShortestPath(source, target string, heuristic func(n Node) int) (
 		}
 
 		currNode, _ := g.At(curr)
-		for _, edge := range currNode.Adj.ToSlice() {
+		edges := currNode.Adj.ToSlice()
+		sort.Slice(edges, func(i, j int) bool {
+			if edges[i].Node == edges[j].Node {
+				return edges[i].Cost < edges[j].Cost
+			}
+			return edges[i].Node < edges[j].Node
+		})
+		for _, edge := range edges {
 			newCost := costSoFar[curr] + edge.Cost
 			if _, ok := costSoFar[edge.Node]; (!ok || newCost < costSoFar[edge.Node]) && heuristic(*g.nodeIds[edge.Node]) != -1 {
 				cameFrom[edge.Node] = curr
@@ -368,7 +375,9 @@ func (g Graph) Subgraphs() []string {
 }
 
 func (g Graph) GetNodes() []string {
-	return maps.Keys(g.nodeIds)
+	nodes := maps.Keys(g.nodeIds)
+	sort.Strings(nodes)
+	return nodes
 }
 
 func (g Graph) GetEdges(node string) []Edge {
